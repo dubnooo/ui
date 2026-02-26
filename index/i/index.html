@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Рослина Карпат — Натуральні БАДи та Фітопрепарати</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<style>
+:root {
+  --green: #166534;
+  --light-green: #4ade80;
+  --beige: #f5f0e9;
+  --cream: #fffaf2;
+  --accent: #d97706;
+  --gray: #666;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--cream);
+  color: #1f2937;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+header {
+  text-align:center;
+  padding:60px 20px 40px;
+  background: linear-gradient(135deg, var(--green), var(--light-green));
+  color: white;
+}
+header h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight:900; margin-bottom:12px; text-shadow:0 4px 15px rgba(0,0,0,0.3); }
+header p { font-size: clamp(1.1rem, 3vw, 1.35rem); opacity:0.95; }
+.cart-icon {
+  position:fixed; top:20px; right:20px; width:60px; height:60px;
+  background:var(--green); color:white; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+  cursor:pointer; z-index:9999; box-shadow:0 8px 25px rgba(0,0,0,0.3);
+  transition:all 0.3s;
+}
+.cart-icon:hover { transform:scale(1.1); }
+.cart-count {
+  position:absolute; top:-6px; right:-6px; background:#ffc107;
+  color:#000; width:28px; height:28px; border-radius:50%;
+  font-weight:bold; font-size:15px; display:flex; align-items:center; justify-content:center;
+}
+.filters {
+  text-align:center; padding:30px 15px; background:var(--beige);
+  display:flex; flex-wrap:wrap; justify-content:center; gap:12px;
+}
+.filter-btn {
+  padding:12px 24px; border:none; border-radius:50px;
+  background:rgba(22,101,52,0.12); color:var(--green); font-weight:600;
+  cursor:pointer; transition:all 0.3s; font-size:1rem; white-space:nowrap;
+}
+.filter-btn.active, .filter-btn:hover {
+  background:var(--green); color:white; transform:translateY(-2px); box-shadow:0 6px 15px rgba(22,101,52,0.3);
+}
+.search-box { text-align:center; padding:0 15px 30px; background:var(--beige); }
+.search-box input {
+  width:90%; max-width:700px; padding:14px 24px; border:none; border-radius:50px;
+  background:white; box-shadow:0 4px 15px rgba(0,0,0,0.08); font-size:1.05rem; transition:all 0.3s;
+}
+.search-box input:focus { outline:none; box-shadow:0 6px 20px rgba(22,101,52,0.2); border:2px solid var(--green); }
+.container { max-width:1480px; margin:0 auto; padding:0 15px 60px; }
+.grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:28px; justify-content:center;
+}
+.card {
+  background:white; border-radius:20px; overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1); transition:all 0.35s; cursor:pointer; max-width:420px;
+}
+.card:hover { transform:translateY(-12px); box-shadow:0 20px 45px rgba(0,0,0,0.18); }
+.img { height:300px; background-size:cover; background-position:center; position:relative; }
+.badge {
+  position:absolute; top:14px; left:14px; background:var(--green); color:white;
+  padding:6px 16px; border-radius:30px; font-weight:bold; font-size:13px;
+}
+.info { padding:20px; }
+.title { font-size:18px; font-weight:700; margin-bottom:8px; line-height:1.4; min-height:44px; }
+.rating { color:#ffc107; font-size:18px; margin:6px 0; }
+.price { font-size:26px; font-weight:900; color:var(--green); }
+.old-price { font-size:17px; color:#999; text-decoration:line-through; margin-left:10px; }
+/* Модальні вікна */
+.modal {
+  position:fixed; inset:0; background:rgba(0,0,0,0.75); display:none;
+  align-items:center; justify-content:center; z-index:10000; padding:15px; backdrop-filter:blur(4px);
+}
+.modal.show { display:flex; }
+.modal-content {
+  background:white; border-radius:24px; width:100%; max-width:920px;
+  max-height:94vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  transform:scale(0.95); transition:transform 0.3s;
+}
+.modal.show .modal-content { transform:scale(1); }
+.modal-header {
+  background:var(--green); color:white; padding:20px 30px;
+  display:flex; justify-content:space-between; align-items:center; border-radius:24px 24px 0 0;
+}
+.modal-header h2 { font-size:24px; margin:0; }
+.modal-close { background:none; border:none; color:white; font-size:40px; cursor:pointer; line-height:1; }
+/* Кошик */
+.cart-modal .modal-content { max-width:580px; }
+.cart-item {
+  display:flex; justify-content:space-between; align-items:center; padding:16px 0;
+  border-bottom:1px solid #eee; font-size:17px;
+}
+.cart-item button {
+  background:#e74c3c; color:white; border:none; width:36px; height:36px;
+  border-radius:50%; font-size:20px; cursor:pointer; transition:background 0.2s;
+}
+.cart-item button:hover { background:#c0392b; }
+.total-price { font-size:28px; font-weight:900; text-align:right; margin:30px 0 25px; color:var(--green); }
+/* Форма */
+#checkoutForm label { font-weight:600; margin:18px 0 6px; display:block; font-size:15px; }
+#checkoutForm input, #checkoutForm select, #checkoutForm textarea {
+  width:100%; padding:12px 16px; border:1px solid #ddd; border-radius:12px; font-size:16px; transition:border 0.3s;
+}
+#checkoutForm input:focus, #checkoutForm select:focus, #checkoutForm textarea:focus {
+  border-color:var(--green); outline:none; box-shadow:0 0 0 3px rgba(22,101,52,0.15);
+}
+.checkout-btn {
+  width:100%; padding:18px; background:var(--green); color:white; border:none;
+  border-radius:50px; font-size:19px; font-weight:bold; cursor:pointer; margin-top:25px; transition:all 0.3s;
+}
+.checkout-btn:hover { background:#14532d; transform:translateY(-2px); box-shadow:0 8px 20px rgba(22,101,52,0.3); }
+/* Адаптив */
+@media (max-width:768px) {
+  header { padding:50px 15px 30px; }
+  .filters { padding:20px 10px; gap:10px; }
+  .filter-btn { padding:10px 18px; font-size:0.95rem; }
+  .grid { gap:20px; }
+  .img { height:260px; }
+}
+@media (max-width:480px) {
+  .search-box input { width:96%; padding:12px 18px; }
+  .cart-icon { width:54px; height:54px; font-size:24px; top:15px; right:15px; }
+  .cart-count { width:24px; height:24px; font-size:13px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Рослина Карпат</h1>
+  <p>Натуральні фітопрепарати та БАДи • Сила Карпат у кожній капсулі</p>
+</header>
+
+<div class="cart-icon" onclick="toggleCart()">
+  <i class="fas fa-shopping-cart"></i>
+  <div class="cart-count" id="cartCount">0</div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" data-cat="all">Всі товари</button>
+  <button class="filter-btn" data-cat="antisep">Природні антисептики</button>
+  <button class="filter-btn" data-cat="balm">Косметичні бальзами</button>
+  <button class="filter-btn" data-cat="vitamins">Вітаміни та мінерали</button>
+  <button class="filter-btn" data-cat="detox">Очищення організму</button>
+  <button class="filter-btn" data-cat="cold">Допомога при застуді</button>
+  <button class="filter-btn" data-cat="antiparasite">Боротьба з паразитами</button>
+  <button class="filter-btn" data-cat="endo">Ендокринна система</button>
+  <button class="filter-btn" data-cat="heart">Здоров'я серця та судин</button>
+  <button class="filter-btn" data-cat="joints">Опорно-руховий апарат</button>
+  <button class="filter-btn" data-cat="nervous">Міцні нерви</button>
+  <button class="filter-btn" data-cat="microflora">Відновлення мікрофлори</button>
+  <button class="filter-btn" data-cat="digestion">Нормалізація травлення</button>
+  <button class="filter-btn" data-cat="liver">Відновлення печінки</button>
+  <button class="filter-btn" data-cat="eyes">Відновлення зору</button>
+  <button class="filter-btn" data-cat="pancreas">Підшлункова залоза</button>
+  <button class="filter-btn" data-cat="tea">Фіточаї</button>
+  <button class="filter-btn" data-cat="antifungus">Проти грибків та бактерій</button>
+  <button class="filter-btn" data-cat="urinary">Сечовивідна система</button>
+  <button class="filter-btn" data-cat="care">Доглядові засоби</button>
+  <button class="filter-btn" data-cat="home">Засоби для дому</button>
+</div>
+
+<div class="search-box">
+  <input id="search" placeholder="🔍 Пошук товарів..." type="text">
+</div>
+
+<div class="container">
+  <div class="grid" id="products"></div>
+</div>
+
+<!-- Модальне вікно товару -->
+<div class="modal" id="productModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle"></h2>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <img id="modalImg" class="modal-img" src="" alt="Товар">
+      <div>
+        <div class="specs" id="modalSpecs"></div>
+        <div class="reviews" id="modalReviews"></div>
+        <button class="add-to-cart-btn checkout-btn" onclick="addToCart(currentProduct)">
+          Додати в кошик — <span id="modalPrice"></span> ₴
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Кошик -->
+<div class="modal cart-modal" id="cartModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Ваш кошик (<span id="cartItemsCount">0</span>)</h2>
+      <button class="modal-close" onclick="toggleCart()">×</button>
+    </div>
+    <div style="padding:25px;">
+      <div id="cartItems"></div>
+      <div class="total-price">Разом: <span id="cartTotal">0</span> ₴</div>
+      <button class="checkout-btn" onclick="checkout()">Оформити замовлення</button>
+      <button style="width:100%; margin-top:15px; padding:16px; background:var(--gray); color:white; border:none; border-radius:50px; font-size:17px;" onclick="toggleCart()">
+        Продовжити покупки
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Оформлення замовлення -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-content" style="max-width:580px;">
+    <div class="modal-header">
+      <h2>Оформлення замовлення</h2>
+      <button class="modal-close" onclick="closeCheckoutModal()">×</button>
+    </div>
+    <div style="padding:25px;">
+      <form id="checkoutForm">
+        <label>Прізвище та Ім'я *</label>
+        <input type="text" id="fullName" required placeholder="Іванов Іван">
+
+        <label>Телефон *</label>
+        <input type="tel" id="phone" required placeholder="+380 XX XXX XX XX">
+
+        <label>Місто / село *</label>
+        <input type="text" id="city" required placeholder="Київ / Дубно / с. Великі Гаї">
+
+        <label>Служба доставки *</label>
+        <select id="deliveryService" required>
+          <option value="">Оберіть...</option>
+          <option value="Нова Пошта">Нова Пошта</option>
+          <option value="Укрпошта">Укрпошта</option>
+        </select>
+
+        <label>Відділення / адреса *</label>
+        <input type="text" id="address" required placeholder="Відділення №5 або вул. Шевченка 12">
+
+        <label>Індекс (якщо Укрпошта)</label>
+        <input type="text" id="zip" placeholder="00000">
+
+        <label>Коментар до замовлення</label>
+        <textarea id="comment" placeholder="Бажано після 18:00 / дзвінок не потрібен тощо"></textarea>
+
+        <button type="button" onclick="submitOrder()" class="checkout-btn">
+          Підтвердити та оформити
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// Повний список товарів з img:"" (без картинок)
+const products = [
+  // Природні антисептики — 4
+  {id:1, cat:"antisep", title:"Аргентум - S", img:"", price:285, stars:"★★★★★", rating:"4.9 (1240)", specs:"• Срібло колоїдне<br>• Антисептик широкого спектру", reviews:"Чудово для ран і горла ★★★★★"},
+  {id:2, cat:"antisep", title:"Аргентум - SE", img:"", price:310, stars:"★★★★★", rating:"4.8 (980)", specs:"• Посилена формула<br>• Антибактеріальний", reviews:"Швидко знімає запалення ★★★★★"},
+  {id:3, cat:"antisep", title:"Аргентум - C", img:"", price:295, stars:"★★★★★", rating:"5.0 (1560)", specs:"• Концентрований<br>• Універсальний", reviews:"Найкращий натуральний антисептик ★★★★★"},
+  {id:4, cat:"antisep", title:"Хлорофіліпт Р.К.", img:"", price:198, old:240, badge:"-18%", stars:"★★★★☆", rating:"4.7 (890)", specs:"• Екстракт евкаліпта<br>• Для горла та шкіри", reviews:"Дуже ефективний при ангіні ★★★★☆"},
+
+  // Косметичні бальзами — 4
+  {id:5, cat:"balm", title:"Буковиця карпатська", img:"", price:220, stars:"★★★★★", rating:"4.9 (670)", specs:"• Заспокоює шкіру<br>• Зволоження", reviews:"Шкіра м'яка як шовк ★★★★★"},
+  {id:6, cat:"balm", title:"Чорнокорінь карпатський", img:"", price:240, stars:"★★★★★", rating:"4.8 (750)", specs:"• Протизапальний<br>• Для суглобів", reviews:"Біль зникає швидко ★★★★★"},
+  {id:7, cat:"balm", title:"Календула карпатська", img:"", price:260, stars:"★★★★★", rating:"4.9 (1120)", specs:"• Загоювальний<br>• Для шкіри", reviews:"Ранки гояться за ніч ★★★★★"},
+  {id:8, cat:"balm", title:"Прополис карпатський", img:"", price:280, stars:"★★★★★", rating:"4.9 (980)", specs:"• Антибактеріальний<br>• Заспокоює", reviews:"Чудовий для опіків ★★★★★"},
+
+  // Вітаміни та мінерали — 11
+  {id:9, cat:"vitamins", title:"Вітамін - Pro", img:"", price:320, stars:"★★★★★", rating:"4.9 (1340)", specs:"• Комплексний<br>• Енергія", reviews:"Сили на весь день ★★★★★"},
+  {id:10, cat:"vitamins", title:"Гемоферум", img:"", price:280, stars:"★★★★☆", rating:"4.7 (980)", specs:"• Залізо + вітаміни<br>• Проти анемії", reviews:"Гемоглобін піднявся ★★★★☆"},
+  {id:11, cat:"vitamins", title:"Спіруліна Р.К.", img:"", price:285, old:350, badge:"ХІТ", stars:"★★★★★", rating:"4.9 (1240)", specs:"• Суперфуд<br>• Імунітет", reviews:"Енергія і краса ★★★★★"},
+  {id:12, cat:"vitamins", title:"Chlorella", img:"", price:310, stars:"★★★★★", rating:"4.8 (820)", specs:"• Детокс + вітаміни", reviews:"Очищення на клітинному рівні ★★★★★"},
+  {id:13, cat:"vitamins", title:"Вітамін С+", img:"", price:198, stars:"★★★★★", rating:"5.0 (1560)", specs:"• З бузком і шипшиною<br>• Імунітет", reviews:"Найкращий вітамін С ★★★★★"},
+  {id:14, cat:"vitamins", title:"Omega-3 Gold & Ocean", img:"", price:380, stars:"★★★★★", rating:"4.9 (950)", specs:"• EPA + DHA<br>• Серце + мозок", reviews:"Холестерин в нормі ★★★★★"},
+  {id:15, cat:"vitamins", title:"Вітамін D3", img:"", price:210, stars:"★★★★★", rating:"4.8 (1100)", specs:"• 5000 МО<br>• Кістки", reviews:"Зима пройшла без застуд ★★★★★"},
+  {id:16, cat:"vitamins", title:"Цинк", img:"", price:180, stars:"★★★★☆", rating:"4.7 (650)", specs:"• 25 мг<br>• Імунітет + шкіра", reviews:"Волосся стало густішим ★★★★☆"},
+  {id:17, cat:"vitamins", title:"Селен", img:"", price:170, stars:"★★★★★", rating:"4.8 (720)", specs:"• Антиоксидант", reviews:"Щитоподібна в нормі ★★★★★"},
+  {id:18, cat:"vitamins", title:"Коензим Q 10 - Pro", img:"", price:420, stars:"★★★★★", rating:"4.9 (920)", specs:"• 200 мг<br>• Енергія клітин", reviews:"Серце дякує ★★★★★"},
+  {id:19, cat:"vitamins", title:"Біотин - Beauty", img:"", price:260, stars:"★★★★★", rating:"4.9 (890)", specs:"• Для волосся, нігтів, шкіри", reviews:"Волосся блищить ★★★★★"},
+  {id:20, cat:"vitamins", title:"Колагенум - Beauty", img:"", price:450, stars:"★★★★★", rating:"4.9 (890)", specs:"• Колаген + гіалурон<br>• Краса шкіри", reviews:"Зморшки зменшилися ★★★★★"},
+
+  // Очищення організму — 2
+  {id:21, cat:"detox", title:"Лімфорен", img:"", price:280, stars:"★★★★★", rating:"4.8 (760)", specs:"• Очищення лімфи", reviews:"Легкість і енергія ★★★★★"},
+  {id:22, cat:"detox", title:"Мікобен", img:"", price:240, stars:"★★★★★", rating:"4.9 (980)", specs:"• Детокс кишечника", reviews:"Шлунок працює ідеально ★★★★★"},
+
+  // Допомога при застуді — 7
+  {id:23, cat:"cold", title:"Цетрарія Карпатська", img:"", price:330, stars:"★★★★★", rating:"4.9 (980)", specs:"• Від кашлю та горла", reviews:"Природний антибіотик ★★★★★"},
+  {id:24, cat:"cold", title:"Ісландський мох", img:"", price:290, stars:"★★★★★", rating:"4.8 (820)", specs:"• Пом'якшує горло", reviews:"Кашель зник за 2 дні ★★★★★"},
+  {id:25, cat:"cold", title:"Сироп малина - шипшина", img:"", price:390, stars:"★★★★★", rating:"4.9 (870)", specs:"• Імунітет + смак", reviews:"Дітям дуже подобається ★★★★★"},
+  {id:26, cat:"cold", title:"Сироп Цетрарія - солодка", img:"", price:340, stars:"★★★★★", rating:"4.8 (690)", specs:"• Від сухого кашлю", reviews:"Горло заспокоює миттєво ★★★★★"},
+  {id:27, cat:"cold", title:"Антивірин", img:"", price:345, stars:"★★★★★", rating:"4.9 (1340)", specs:"• При застуді та грипі", reviews:"Хвороба проходить швидко ★★★★★"},
+  {id:28, cat:"cold", title:"Імуностан-Antivirus", img:"", price:380, stars:"★★★★★", rating:"5.0 (1100)", specs:"• Сильний імуностимулятор", reviews:"Не хворію вже рік ★★★★★"},
+  {id:29, cat:"cold", title:"Л-Лізин Pro", img:"", price:260, stars:"★★★★★", rating:"4.9 (780)", specs:"• Проти вірусів герпесу", reviews:"Герпес не повертається ★★★★★"},
+
+  // Боротьба з паразитами — 3
+  {id:30, cat:"antiparasite", title:"Гельмінтозин", img:"", price:320, stars:"★★★★★", rating:"4.9 (920)", specs:"• Комплекс проти паразитів", reviews:"Очищення ефективне ★★★★★"},
+  {id:31, cat:"antiparasite", title:"Сироп Пижмо - часник", img:"", price:290, stars:"★★★★★", rating:"4.8 (760)", specs:"• Природний антипаразитарний", reviews:"Смак приємний ★★★★★"},
+  {id:32, cat:"antiparasite", title:"Гельмінтозин фітосвічки", img:"", price:350, old:420, badge:"-17%", stars:"★★★★★", rating:"4.9 (890)", specs:"• Для місцевого очищення", reviews:"Дуже зручно ★★★★★"},
+
+  // Ендокринна система — 2
+  {id:33, cat:"endo", title:"Ендокрин-М", img:"", price:360, stars:"★★★★★", rating:"4.8 (820)", specs:"• Баланс гормонів", reviews:"Самопочуття покращилося ★★★★★"},
+  {id:34, cat:"endo", title:"Біо-йод organic", img:"", price:280, stars:"★★★★★", rating:"4.9 (720)", specs:"• Органічний йод", reviews:"Щитоподібна в нормі ★★★★★"},
+
+  // Здоров'я серця та судин — 4
+  {id:35, cat:"heart", title:"Вітакард", img:"", price:400, stars:"★★★★★", rating:"4.9 (1340)", specs:"• Підтримка серця", reviews:"Тиск стабільний ★★★★★"},
+  {id:36, cat:"heart", title:"Глід", img:"", price:210, stars:"★★★★★", rating:"4.8 (920)", specs:"• Зміцнення судин", reviews:"Серце дякує ★★★★★"},
+  {id:37, cat:"heart", title:"Енергітон Anti-sleep", img:"", price:380, stars:"★★★★★", rating:"4.9 (1100)", specs:"• Енергія без кофеїну", reviews:"Бадьорість цілий день ★★★★★"},
+  {id:38, cat:"heart", title:"Капісудин", img:"", price:420, stars:"★★★★★", rating:"4.9 (950)", specs:"• Судини + тиск", reviews:"Аналіз кращий ★★★★★"},
+
+  // Опорно-руховий апарат — 4
+  {id:39, cat:"joints", title:"Кальцимін", img:"", price:320, stars:"★★★★★", rating:"4.8 (950)", specs:"• Кальцій + вітамін D", reviews:"Кістки міцніші ★★★★★"},
+  {id:40, cat:"joints", title:"Антиревматин- М", img:"", price:390, old:470, badge:"-18%", stars:"★★★★★", rating:"4.9 (870)", specs:"• Протизапальний", reviews:"Суглоби не болять ★★★★★"},
+  {id:41, cat:"joints", title:"Пропаїн", img:"", price:360, stars:"★★★★★", rating:"4.8 (720)", specs:"• Знеболення суглобів", reviews:"Рухливість повернулася ★★★★★"},
+  {id:42, cat:"joints", title:"Хондроїтин - Pro", img:"", price:410, stars:"★★★★★", rating:"4.9 (1100)", specs:"• Відновлення хрящів", reviews:"Колiна як нові ★★★★★"},
+
+  // Міцні нерви — 4
+  {id:43, cat:"nervous", title:"Нервостабін", img:"", price:280, stars:"★★★★★", rating:"4.9 (890)", specs:"• Заспокоює нерви", reviews:"Спокій і сон ★★★★★"},
+  {id:44, cat:"nervous", title:"Сироп Пустирник - меліса", img:"", price:190, stars:"★★★★★", rating:"4.8 (760)", specs:"• Проти тривоги", reviews:"Тривога зникла ★★★★★"},
+  {id:45, cat:"nervous", title:"Магній-Р.К.", img:"", price:240, stars:"★★★★★", rating:"4.9 (980)", specs:"• Магній хелат", reviews:"Судоми пройшли ★★★★★"},
+  {id:46, cat:"nervous", title:"Грифон-Vege 5 - HTP", img:"", price:350, stars:"★★★★★", rating:"4.9 (820)", specs:"• Підвищення серотоніну", reviews:"Настрій чудовий ★★★★★"},
+
+  // Відновлення мікрофлори — 2
+  {id:47, cat:"microflora", title:"Біфідолактин", img:"", price:290, stars:"★★★★★", rating:"4.8 (670)", specs:"• Біфідобактерії", reviews:"Кишечник в нормі ★★★★★"},
+  {id:48, cat:"microflora", title:"Біфідолактин-D", img:"", price:310, stars:"★★★★★", rating:"4.9 (820)", specs:"• З вітаміном D", reviews:"Після антибіотиків супер ★★★★★"},
+
+  // Нормалізація травлення — 5
+  {id:49, cat:"digestion", title:"Гастрогіперин", img:"", price:230, stars:"★★★★★", rating:"4.8 (690)", specs:"• Для шлунка", reviews:"Гастрит відступив ★★★★★"},
+  {id:50, cat:"digestion", title:"Ферментозин Р.К.", img:"", price:250, stars:"★★★★★", rating:"4.9 (780)", specs:"• Ферменти рослинні", reviews:"Травлення ідеальне ★★★★★"},
+  {id:51, cat:"digestion", title:"Травлесил", img:"", price:165, stars:"★★★★☆", rating:"4.6 (670)", specs:"• Ромашка + м'ята", reviews:"Шлунок працює як годинник ★★★★☆"},
+  {id:52, cat:"digestion", title:"Чистоксин-МКЦ", img:"", price:270, stars:"★★★★★", rating:"4.9 (850)", specs:"• Очищення кишечника", reviews:"Легкість після курсу ★★★★★"},
+  {id:53, cat:"digestion", title:"Сироп Фенхель - ромашка", img:"", price:190, stars:"★★★★★", rating:"4.8 (720)", specs:"• Для дітей і дорослих", reviews:"Спазми зникли ★★★★★"},
+
+  // Відновлення печінки — 3
+  {id:54, cat:"liver", title:"Лецитин Р.К.", img:"", price:198, stars:"★★★★★", rating:"4.9 (1240)", specs:"• Підтримка печінки", reviews:"Печінка очищена ★★★★★"},
+  {id:55, cat:"liver", title:"Гепатовіт", img:"", price:320, old:380, badge:"ХІТ", stars:"★★★★★", rating:"4.9 (1450)", specs:"• Розторопша + артишок", reviews:"Аналіз покращився ★★★★★"},
+  {id:56, cat:"liver", title:"Сироп Артишок - м'ята", img:"", price:260, stars:"★★★★★", rating:"4.8 (760)", specs:"• Жовчогінний", reviews:"Жовч тече добре ★★★★★"},
+
+  // Відновлення зору — 2
+  {id:57, cat:"eyes", title:"Чорниця екстракт", img:"", price:290, stars:"★★★★★", rating:"4.8 (820)", specs:"• Для зору", reviews:"Очі менше втомлюються ★★★★★"},
+  {id:58, cat:"eyes", title:"Офтальмосан Lecithin", img:"", price:340, stars:"★★★★★", rating:"4.9 (950)", specs:"• Лецитин + чорниця<br>• Підтримка очей", reviews:"Зір покращився ★★★★★"},
+
+  // Підшлункова залоза — 1
+  {id:59, cat:"pancreas", title:"Інулін з селеном", img:"", price:310, stars:"★★★★★", rating:"4.9 (1340)", specs:"• Підтримка підшлункової", reviews:"Цукор стабільний ★★★★★"},
+
+  // Фіточаї — 4
+  {id:60, cat:"tea", title:"Гастроентерологічний збір", img:"", price:140, stars:"★★★★★", rating:"4.8 (720)", specs:"• Для шлунка та кишечника", reviews:"Травлення нормалізувалося ★★★★★"},
+  {id:61, cat:"tea", title:"Заспокійливий збір чай", img:"", price:130, stars:"★★★★★", rating:"4.9 (890)", specs:"• Меліса + пустирник", reviews:"Спокійний вечір ★★★★★"},
+  {id:62, cat:"tea", title:"Урологічний збір", img:"", price:150, stars:"★★★★★", rating:"4.8 (760)", specs:"• Для нирок та сечовивідних шляхів", reviews:"Нирки дякують ★★★★★"},
+  {id:63, cat:"tea", title:"Глід", img:"", price:120, stars:"★★★★★", rating:"4.9 (920)", specs:"• Для серця та тиску", reviews:"Тиск стабільний ★★★★★"},
+
+  // Проти грибків та бактерій — 2
+  {id:64, cat:"antifungus", title:"Дермісан", img:"", price:320, stars:"★★★★★", rating:"4.9 (870)", specs:"• Протигрибковий комплекс", reviews:"Грибки зникли ★★★★★"},
+  {id:65, cat:"antifungus", title:"Фунгіцин", img:"", price:300, stars:"★★★★★", rating:"4.8 (650)", specs:"• Антигрибковий збір", reviews:"Швидкий ефект ★★★★★"},
+
+  // Сечовивідна система — 3
+  {id:66, cat:"urinary", title:"Діуретрин", img:"", price:280, stars:"★★★★★", rating:"4.9 (890)", specs:"• Мочогінний комплекс", reviews:"Набряки зникли ★★★★★"},
+  {id:67, cat:"urinary", title:"Уроловіт", img:"", price:310, stars:"★★★★★", rating:"4.8 (720)", specs:"• Для нирок та сечового міхура", reviews:"Без болю ★★★★★"},
+  {id:68, cat:"urinary", title:"Уростан", img:"", price:290, stars:"★★★★★", rating:"4.9 (760)", specs:"• Підтримка сечовивідних шляхів", reviews:"Ефект помітний ★★★★★"},
+
+  // Доглядові засоби — 18
+  {id:100, cat:"care", title:"Тонізуючий гель", img:"", price:260, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Тонізує шкіру", reviews:"Шкіра сяє ★★★★★"},
+  {id:101, cat:"care", title:"Тонік - есенція", img:"", price:270, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Зволоження + тонус", reviews:"Ідеально для ранку ★★★★★"},
+  {id:102, cat:"care", title:"Активна сироватка - бустер", img:"", price:380, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Інтенсивне живлення", reviews:"Шкіра молодша ★★★★★"},
+  {id:103, cat:"care", title:"Денний крем - ліфтинг", img:"", price:420, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Ліфтинг-ефект", reviews:"Обличчя підтягнуте ★★★★★"},
+  {id:104, cat:"care", title:"Нічний крем - ліфтинг", img:"", price:430, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Регенерація вночі", reviews:"Шкіра відновлена ★★★★★"},
+  {id:105, cat:"care", title:"Гідро - активна", img:"", price:340, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Глибоке зволоження", reviews:"Шкіра не суха ★★★★★"},
+  {id:106, cat:"care", title:"Зволожуюча маска", img:"", price:220, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Інтенсивне зволоження", reviews:"Шкіра як після спа ★★★★★"},
+  {id:107, cat:"care", title:"Пептидно - гіалуронова", img:"", price:450, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Антивіковий ефект", reviews:"Зморшки менші ★★★★★"},
+  {id:108, cat:"care", title:"Aunti-age маска", img:"", price:280, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Анти-ейдж", reviews:"Шкіра молодша ★★★★★"},
+  {id:109, cat:"care", title:"БІО - КОМПЛЕКС олій", img:"", price:390, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Живлення олій", reviews:"Шкіра бархатиста ★★★★★"},
+  {id:110, cat:"care", title:"Крем-флюїд для рук", img:"", price:180, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Зволоження рук", reviews:"Руки м'які ★★★★★"},
+  {id:111, cat:"care", title:"Твердий шампунь", img:"", price:240, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Для волосся", reviews:"Волосся блищить ★★★★★"},
+  {id:112, cat:"care", title:"Живильна маска для волосся", img:"", price:290, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Відновлення волосся", reviews:"Волосся сильне ★★★★★"},
+  {id:113, cat:"care", title:"Шампунь - есенція", img:"", price:260, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Живлення + блиск", reviews:"Волосся здорове ★★★★★"},
+  {id:114, cat:"care", title:"Інтенсивний бальзам", img:"", price:270, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Для кінчиків", reviews:"Кінчики не січуться ★★★★★"},
+  {id:115, cat:"care", title:"Біо-дезодорант для тіла", img:"", price:220, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Без алюмінію", reviews:"Запаху немає весь день ★★★★★"},
+  {id:116, cat:"care", title:"Міцелярний гель", img:"", price:250, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Очищення обличчя", reviews:"Шкіра чиста ★★★★★"},
+  {id:117, cat:"care", title:"Гель для душу", img:"", price:190, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Зволоження тіла", reviews:"Шкіра м'яка ★★★★★"},
+  {id:118, cat:"care", title:"Зубна гель-паста", img:"", price:150, stars:"★★★★★", rating:"4.9 (800+)", specs:"• Для чутливих зубів", reviews:"Зуби біліші ★★★★★"},
+  {id:119, cat:"care", title:"Зубна паста", img:"", price:140, stars:"★★★★★", rating:"4.8 (800+)", specs:"• Відбілююча", reviews:"Посмішка голлівудська ★★★★★"},
+
+  // Засоби для дому — 7
+  {id:200, cat:"home", title:"Для миття посуду", img:"", price:135, stars:"★★★★☆", rating:"4.7 (600+)", specs:"• Екологічний засіб", reviews:"Посуд блищить ★★★★☆"},
+  {id:201, cat:"home", title:"Для ванної кімнати", img:"", price:150, stars:"★★★★☆", rating:"4.7 (600+)", specs:"• Проти нальоту", reviews:"Ванна чиста ★★★★☆"},
+  {id:202, cat:"home", title:"Для видалення жиру та нагару", img:"", price:165, stars:"★★★★☆", rating:"4.7 (600+)", specs:"• Сильний проти жиру", reviews:"Плита як нова ★★★★☆"},
+  {id:203, cat:"home", title:"Для миття підлоги", img:"", price:180, stars:"★★★★☆", rating:"4.7 (600+)", specs:"• Без розводів", reviews:"Підлога сяє ★★★★☆"},
+  {id:204, cat:"home", title:"Для миття унітазу", img:"", price:145, stars:"★★★★☆", rating:"4.7 (600+)", specs:"• Антибактеріальний", reviews:"Унітаз чистий ★★★★☆"},
+  {id:205, cat:"home", title:"Гель для прання WHITE", img:"", price:210, stars:"★★★★☆", rating:"4.7 (600+)", specs:"• Для білих речей", reviews:"Біле — біліше ★★★★☆"},
+  {id:206, cat:"home", title:"Гель для прання COLOR", img:"", price:210, stars:"★★★★☆", rating:"4.7 (600+)", specs:"• Для кольорових речей", reviews:"Кольори не линяють ★★★★☆"}
+];
+
+let cart = [];
+let currentProduct = null;
+let currentCat = 'all';
+let currentSearch = '';
+
+// Пошук
+document.getElementById('search').addEventListener('input', e => {
+  currentSearch = e.target.value.toLowerCase().trim();
+  filterAndRender();
+});
+
+function filterAndRender() {
+  let filtered = products;
+  if (currentCat !== 'all') filtered = filtered.filter(p => p.cat === currentCat);
+  if (currentSearch) filtered = filtered.filter(p => p.title.toLowerCase().includes(currentSearch));
+  renderProducts(filtered);
+}
+
+function renderProducts(list) {
+  const grid = document.getElementById('products');
+  grid.innerHTML = '';
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = () => openModal(p);
+    card.innerHTML = `
+      <div class="img" style="background-image:url('${p.img}')">
+        ${p.badge ? `<div class="badge">${p.badge}</div>` : ''}
+      </div>
+      <div class="info">
+        <div class="title">${p.title}</div>
+        <div class="rating">${p.stars} ${p.rating}</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="price">${p.price} ₴</span>
+          ${p.old ? `<span class="old-price">${p.old} ₴</span>` : ''}
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openModal(p) {
+  currentProduct = p;
+  document.getElementById('modalTitle').textContent = p.title;
+  document.getElementById('modalImg').src = p.img;
+  document.getElementById('modalSpecs').innerHTML = p.specs || 'Детальна інформація скоро';
+  document.getElementById('modalReviews').innerHTML = p.reviews || 'Відгуки незабаром';
+  document.getElementById('modalPrice').textContent = p.price;
+  document.getElementById('productModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('productModal').classList.remove('show');
+}
+
+function addToCart(product) {
+  cart.push(product);
+  updateCartCount();
+  alert('✅ Додано в кошик: ' + product.title);
+}
+
+function updateCartCount() {
+  const count = cart.length;
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartItemsCount').textContent = count;
+}
+
+function toggleCart() {
+  const modal = document.getElementById('cartModal');
+  modal.classList.toggle('show');
+  if (modal.classList.contains('show')) renderCart();
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  container.innerHTML = '';
+  let total = 0;
+  cart.forEach((item, idx) => {
+    total += item.price;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      ${item.title} — ${item.price} ₴
+      <button onclick="removeFromCart(${idx})">×</button>
+    `;
+    container.appendChild(div);
+  });
+  document.getElementById('cartTotal').textContent = total;
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  updateCartCount();
+  renderCart();
+}
+
+function checkout() {
+  if (cart.length === 0) return alert('Кошик порожній');
+  document.getElementById('checkoutModal').classList.add('show');
+  document.getElementById('cartModal').classList.remove('show');
+}
+
+function closeCheckoutModal() {
+  document.getElementById('checkoutModal').classList.remove('show');
+}
+
+// Закриття модалок кліком поза вікном
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('click', e => {
+    if (e.target === modal) modal.classList.remove('show');
+  });
+});
+
+function submitOrder() {
+  const fullName = document.getElementById('fullName').value.trim();
+  const phone    = document.getElementById('phone').value.trim();
+  const city     = document.getElementById('city').value.trim();
+  const delivery = document.getElementById('deliveryService').value;
+  const address  = document.getElementById('address').value.trim();
+  const zip      = document.getElementById('zip').value.trim();
+  const comment  = document.getElementById('comment').value.trim();
+
+  if (!fullName || fullName.length < 3) return alertAndHighlight('fullName', 'Вкажіть прізвище та ім\'я');
+  if (!phone || phone.length < 9) return alertAndHighlight('phone', 'Вкажіть коректний телефон');
+  if (!city || city.length < 2) return alertAndHighlight('city', 'Вкажіть місто або село');
+  if (!delivery) return alertAndHighlight('deliveryService', 'Оберіть службу доставки');
+  if (!address || address.length < 3) return alertAndHighlight('address', 'Вкажіть відділення або адресу');
+
+  let message = `🛒 НОВЕ ЗАМОВЛЕННЯ з сайту Рослина Карпат\n\n`;
+  message += `👤 Клієнт: ${fullName}\n`;
+  message += `📞 Телефон: ${phone}\n`;
+  message += `🏠 Місто/село: ${city}\n`;
+  message += `🚚 Доставка: ${delivery}\n`;
+  message += `📍 Адреса: ${address}${zip ? ` (індекс ${zip})` : ''}\n`;
+  if (comment) message += `💬 Коментар: ${comment}\n\n`;
+  message += `Сума: ${document.getElementById('cartTotal').textContent} ₴\nТовари (${cart.length} шт):\n`;
+  cart.forEach(item => message += `• ${item.title} — ${item.price} ₴\n`);
+
+  // Заміни на свої дані!
+  const BOT_TOKEN = '8201421067:AAF3xlzlyCPjfSfg4scmyAUdqkGUp8OzTjg';
+  const CHAT_ID   = '1765697401';
+
+  fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: CHAT_ID, text: message, parse_mode: 'Markdown' })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      alert('Замовлення відправлено! Ми зв’яжемося з вами протягом 30 хвилин.');
+      cart = [];
+      updateCartCount();
+      closeCheckoutModal();
+    } else {
+      alert('Помилка відправки: ' + (data.description || 'перевірте токен/chat_id'));
+    }
+  })
+  .catch(err => alert('Помилка мережі: ' + err));
+}
+
+function alertAndHighlight(id, msg) {
+  const el = document.getElementById(id);
+  el.style.borderColor = 'red';
+  el.focus();
+  alert(msg);
+  setTimeout(() => el.style.borderColor = '#ddd', 4000);
+}
+
+// Фільтри
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    filterAndRender();
+  });
+});
+
+// Початковий запуск
+document.addEventListener('DOMContentLoaded', filterAndRender);
+</script>
+</body>
+</html>
